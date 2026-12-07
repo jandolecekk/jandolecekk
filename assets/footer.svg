@@ -6,6 +6,7 @@
       <stop offset="1" stop-color="#22d3ee"/>
     </linearGradient>
     <clipPath id="c"><rect width="840" height="110" rx="14"/></clipPath>
+    <clipPath id="av"><circle cx="0" cy="-18" r="12.5"/></clipPath>
   </defs>
   <style>
     .w0 { animation: w0 14s linear infinite; }
@@ -14,11 +15,49 @@
     @keyframes w1 { from { transform: translateX(280px) } to { transform: translateX(0px) } }
     .w2 { animation: w2 6s linear infinite; }
     @keyframes w2 { from { transform: translateX(0px) } to { transform: translateX(210px) } }
-    @media (prefers-reduced-motion: reduce) { path { animation: none !important; } }
+    .ride { animation: ride 30s linear infinite; }
+    @keyframes ride { from { transform: translateX(0px) } to { transform: translateX(1050px) } }
+    .bob { animation: bob 1.3s ease-in-out infinite alternate; }
+    @keyframes bob { from { transform: translateY(-1.2px) rotate(-3deg) } to { transform: translateY(1.2px) rotate(3deg) } }
+    .hop { transform-origin: 0px -14px; animation: hop 30s linear infinite; }
+    @keyframes hop {
+      0%, 30% { transform: translateY(0px) rotate(0deg); animation-timing-function: cubic-bezier(.2,.7,.4,1) }
+      32.2% { transform: translateY(-40px) rotate(180deg); animation-timing-function: cubic-bezier(.6,0,.8,.3) }
+      34.4% { transform: translateY(0px) rotate(360deg) }
+      34.41%, 64% { transform: translateY(0px) rotate(0deg); animation-timing-function: cubic-bezier(.2,.7,.4,1) }
+      66.2% { transform: translateY(-40px) rotate(-180deg); animation-timing-function: cubic-bezier(.6,0,.8,.3) }
+      68.4% { transform: translateY(0px) rotate(-360deg) }
+      68.41%, 100% { transform: translateY(0px) rotate(0deg) }
+    }
+    .spray circle { animation: spray .7s ease-out infinite; }
+    .spray circle:nth-child(2) { animation-delay: -.25s } .spray circle:nth-child(3) { animation-delay: -.5s }
+    @keyframes spray { from { opacity: .9; transform: translate(0px,0px) } to { opacity: 0; transform: translate(-12px,-7px) } }
+    .splash { opacity: 0; transform-origin: 0px 0px; animation: splash 30s linear infinite; }
+    @keyframes splash {
+      0%, 34.3% { opacity: 0; transform: scale(.3) }
+      34.5% { opacity: .95; transform: scale(.6) }
+      37% { opacity: 0; transform: scale(1.7) }
+      37.1%, 68.3% { opacity: 0; transform: scale(.3) }
+      68.5% { opacity: .95; transform: scale(.6) }
+      71%, 100% { opacity: 0; transform: scale(1.7) }
+    }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
   </style>
   <g clip-path="url(#c)">
     <path class="w0" d="M-420,58 Q-315,32 -210,58 T0,58 T210,58 T420,58 T630,58 T840,58 T1050,58 T1260,58 V110 H-420 Z" fill="url(#g)" opacity="0.28"/>
     <path class="w1" d="M-280,70 Q-210,50 -140,70 T0,70 T140,70 T280,70 T420,70 T560,70 T700,70 T840,70 T980,70 T1120,70 V110 H-280 Z" fill="url(#g)" opacity="0.4"/>
+    <g class="ride"><g transform="translate(-112.5 83) rotate(13)">
+      <g class="spray" fill="#fff">
+        <circle cx="-25" cy="-3" r="2.2"/><circle cx="-31" cy="-7" r="1.6"/><circle cx="-36" cy="-2" r="1.3"/>
+      </g>
+      <g class="splash" fill="#fff"><circle cx="-16" cy="-9" r="2.2"/><circle cx="-7" cy="-15" r="1.8"/><circle cx="6" cy="-16" r="2"/><circle cx="15" cy="-10" r="1.6"/><circle cx="-22" cy="-3" r="1.5"/><circle cx="21" cy="-4" r="1.4"/></g>
+      <g class="hop"><g class="bob">
+        <path d="M-24,0 Q-20,-4 0,-4 Q22,-4 30,-1 Q22,4 0,4 Q-20,4 -24,0 Z" fill="#fde68a" stroke="#0b1020" stroke-width="1.2"/>
+        <path d="M-12,-3.6 L-6,3.6 M-6,-3.9 L0,3.9" stroke="#f472b6" stroke-width="2.4"/>
+        <circle cx="0" cy="-18" r="14" fill="#fff"/>
+        <image href="data:image/jpeg;base64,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" x="-13" y="-31" width="26" height="26" clip-path="url(#av)"/>
+      </g></g>
+    </g></g>
     <path class="w2" d="M-210,84 Q-157.5,70 -105,84 T0,84 T105,84 T210,84 T315,84 T420,84 T525,84 T630,84 T735,84 T840,84 T945,84 T1050,84 V110 H-210 Z" fill="url(#g)" opacity="0.75"/>
   </g>
 </svg>

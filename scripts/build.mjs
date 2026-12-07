@@ -1,6 +1,6 @@
 // Generates assets/header.svg and assets/footer.svg.
 // Edit `config` below, then run:  node scripts/build.mjs
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -235,7 +235,59 @@ function footer() {
     @keyframes w${i} { from { transform: translateX(${l.dir > 0 ? 0 : l.lambda}px) } to { transform: translateX(${l.dir > 0 ? l.lambda : 0}px) } }`,
     )
     .join('');
-  const paths = layers.map((l, i) => `<path class="w${i}" d="${wave(l.lambda, l.amp, l.y)}" fill="url(#g)" opacity="${l.op}"/>`).join('\n    ');
+  const paths = layers.map((l, i) => `<path class="w${i}" d="${wave(l.lambda, l.amp, l.y)}" fill="url(#g)" opacity="${l.op}"/>`);
+
+  // The surfer rides the front wave: it moves at the wave's speed, so it stays on
+  // the same spot of the wave face. SURF must be a multiple of the wave's period.
+  const front = layers[2];
+  const SURF = front.dur * 5;
+  const x0 = -front.lambda * 0.75 + 45; // 45 px in front of a crest, off-screen
+  const avatarFile = join(dirname(fileURLToPath(import.meta.url)), 'avatar.jpg');
+  const avatar = existsSync(avatarFile) ? `data:image/jpeg;base64,${readFileSync(avatarFile).toString('base64')}` : null;
+  const drops = [[-16, -9, 2.2], [-7, -15, 1.8], [6, -16, 2], [15, -10, 1.6], [-22, -3, 1.5], [21, -4, 1.4]];
+  const surfer = !avatar
+    ? ''
+    : `<g class="ride"><g transform="translate(${x0} ${front.y - 1}) rotate(13)">
+      <g class="spray" fill="#fff">
+        <circle cx="-25" cy="-3" r="2.2"/><circle cx="-31" cy="-7" r="1.6"/><circle cx="-36" cy="-2" r="1.3"/>
+      </g>
+      <g class="splash" fill="#fff">${drops.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>
+      <g class="hop"><g class="bob">
+        <path d="M-24,0 Q-20,-4 0,-4 Q22,-4 30,-1 Q22,4 0,4 Q-20,4 -24,0 Z" fill="#fde68a" stroke="#0b1020" stroke-width="1.2"/>
+        <path d="M-12,-3.6 L-6,3.6 M-6,-3.9 L0,3.9" stroke="${C.pink}" stroke-width="2.4"/>
+        <circle cx="0" cy="-18" r="14" fill="#fff"/>
+        <image href="${avatar}" x="-13" y="-31" width="26" height="26" clip-path="url(#av)"/>
+      </g></g>
+    </g></g>`;
+  const surfCss = !avatar
+    ? ''
+    : `
+    .ride { animation: ride ${SURF}s linear infinite; }
+    @keyframes ride { from { transform: translateX(0px) } to { transform: translateX(${front.lambda * 5}px) } }
+    .bob { animation: bob 1.3s ease-in-out infinite alternate; }
+    @keyframes bob { from { transform: translateY(-1.2px) rotate(-3deg) } to { transform: translateY(1.2px) rotate(3deg) } }
+    .hop { transform-origin: 0px -14px; animation: hop ${SURF}s linear infinite; }
+    @keyframes hop {
+      0%, 30% { transform: translateY(0px) rotate(0deg); animation-timing-function: cubic-bezier(.2,.7,.4,1) }
+      32.2% { transform: translateY(-40px) rotate(180deg); animation-timing-function: cubic-bezier(.6,0,.8,.3) }
+      34.4% { transform: translateY(0px) rotate(360deg) }
+      34.41%, 64% { transform: translateY(0px) rotate(0deg); animation-timing-function: cubic-bezier(.2,.7,.4,1) }
+      66.2% { transform: translateY(-40px) rotate(-180deg); animation-timing-function: cubic-bezier(.6,0,.8,.3) }
+      68.4% { transform: translateY(0px) rotate(-360deg) }
+      68.41%, 100% { transform: translateY(0px) rotate(0deg) }
+    }
+    .spray circle { animation: spray .7s ease-out infinite; }
+    .spray circle:nth-child(2) { animation-delay: -.25s } .spray circle:nth-child(3) { animation-delay: -.5s }
+    @keyframes spray { from { opacity: .9; transform: translate(0px,0px) } to { opacity: 0; transform: translate(-12px,-7px) } }
+    .splash { opacity: 0; transform-origin: 0px 0px; animation: splash ${SURF}s linear infinite; }
+    @keyframes splash {
+      0%, 34.3% { opacity: 0; transform: scale(.3) }
+      34.5% { opacity: .95; transform: scale(.6) }
+      37% { opacity: 0; transform: scale(1.7) }
+      37.1%, 68.3% { opacity: 0; transform: scale(.3) }
+      68.5% { opacity: .95; transform: scale(.6) }
+      71%, 100% { opacity: 0; transform: scale(1.7) }
+    }`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${FH}" width="${W}" height="${FH}" preserveAspectRatio="none" role="img" aria-label="Animated wave">
   <defs>
     <linearGradient id="g" x1="0" y1="0" x2="1" y2="0">
@@ -244,12 +296,16 @@ function footer() {
       <stop offset="1" stop-color="${C.cyan}"/>
     </linearGradient>
     <clipPath id="c"><rect width="${W}" height="${FH}" rx="14"/></clipPath>
+    <clipPath id="av"><circle cx="0" cy="-18" r="12.5"/></clipPath>
   </defs>
-  <style>${css}
-    @media (prefers-reduced-motion: reduce) { path { animation: none !important; } }
+  <style>${css}${surfCss}
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
   </style>
   <g clip-path="url(#c)">
-    ${paths}
+    ${paths[0]}
+    ${paths[1]}
+    ${surfer}
+    ${paths[2]}
   </g>
 </svg>
 `;
