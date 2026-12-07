@@ -16,6 +16,7 @@ I work where go-to-market meets AI: I build agents, automations and small intern
 
 ### 🛠️ Things I've built
 
+- **[cockpit](https://github.com/jandolecekk/cockpit)** — a local work manager that Claude fills with your context every morning and can control over MCP. It reads your Claude Code sessions, commits, calendar, meeting notes and Slack, writes down where you left off on each project and proposes tasks for you to keep or drop. Next.js and SQLite, everything stays on your machine.
 - **[claude-usage-widget](https://github.com/jandolecekk/claude-usage-widget)** — a macOS menu bar app in Swift that shows how much of your Claude plan you've used, what your Claude Code sessions are doing, and how your Mac's memory is holding up.
 
 ### 🚀 Contributions, under fire
